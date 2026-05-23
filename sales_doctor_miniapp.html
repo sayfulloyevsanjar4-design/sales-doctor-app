@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sales Doctor — KPI Kalkulyator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0F0F13;
+  --bg2: #1A1A22;
+  --bg3: #22222E;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #F0EFF8;
+  --text2: #9896B0;
+  --text3: #5E5C78;
+  --teal: #00D4A0;
+  --teal2: #00A87E;
+  --teal-bg: rgba(0,212,160,0.1);
+  --amber: #FFAA00;
+  --amber-bg: rgba(255,170,0,0.1);
+  --red: #FF5C5C;
+  --red-bg: rgba(255,92,92,0.1);
+  --purple: #9B8FF5;
+  --purple-bg: rgba(155,143,245,0.1);
+  --r: 12px;
+  --r2: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SCREENS */
+.screen { display: none; padding: 16px 16px 32px; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* HEADER */
+.header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 0 20px;
+}
+.header-back {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg3); border: 0.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; flex-shrink: 0;
+}
+.header-title { font-size: 16px; font-weight: 600; flex: 1; }
+.header-badge {
+  font-size: 11px; font-weight: 500;
+  background: var(--teal-bg); color: var(--teal);
+  padding: 4px 10px; border-radius: 20px;
+  border: 0.5px solid rgba(0,212,160,0.2);
+}
+
+/* LOGO SECTION */
+.logo-section { text-align: center; padding: 24px 0 28px; }
+.logo-icon {
+  width: 64px; height: 64px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--teal) 0%, #00897B 100%);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-bottom: 12px;
+}
+.logo-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.logo-sub { font-size: 13px; color: var(--text2); }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 20px; }
+.search-input {
+  width: 100%; padding: 12px 16px 12px 42px;
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r2); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  outline: none;
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--border2); }
+.search-icon {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%); font-size: 16px; color: var(--text3);
+}
+
+/* SOHA GRID */
+.section-label {
+  font-size: 11px; font-weight: 500; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.soha-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 24px;
+}
+.soha-card {
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r2); padding: 14px 12px;
+  cursor: pointer; transition: all 0.15s;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.soha-card:active { transform: scale(0.97); background: var(--bg3); }
+.soha-card:hover { border-color: var(--border2); }
+.soha-emoji { font-size: 24px; }
+.soha-name { font-size: 13px; font-weight: 500; line-height: 1.3; }
+.soha-kpi-count { font-size: 11px; color: var(--text3); }
+
+/* KPI SCREEN */
+.kpi-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r2); padding: 14px;
+  cursor: pointer; transition: all 0.15s;
+}
+.kpi-card:active { transform: scale(0.98); }
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.kpi-name { font-size: 14px; font-weight: 500; flex: 1; }
+.kpi-arrow { color: var(--text3); font-size: 16px; flex-shrink: 0; }
+.kpi-zones { display: flex; gap: 6px; flex-wrap: wrap; }
+.zone {
+  font-size: 11px; font-weight: 500;
+  padding: 3px 9px; border-radius: 20px;
+}
+.z-ok { background: rgba(0,212,160,0.12); color: var(--teal); }
+.z-warn { background: var(--amber-bg); color: var(--amber); }
+.z-bad { background: var(--red-bg); color: var(--red); }
+.kpi-question {
+  font-size: 12px; color: var(--text3);
+  margin-top: 8px; padding-top: 8px;
+  border-top: 0.5px solid var(--border);
+  font-style: italic;
+}
+
+/* CALC SCREEN */
+.calc-card {
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r2); padding: 16px; margin-bottom: 12px;
+}
+.calc-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+.calc-slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.calc-slider-label { font-size: 12px; color: var(--text2); min-width: 120px; }
+.calc-slider-val { font-size: 13px; font-weight: 500; min-width: 60px; text-align: right; font-family: 'DM Mono', monospace; }
+input[type=range] {
+  flex: 1; height: 4px; appearance: none;
+  background: var(--bg3); border-radius: 2px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--teal); cursor: pointer;
+  border: 2px solid var(--bg);
+}
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.result-box {
+  background: var(--bg3); border-radius: var(--r);
+  padding: 12px; text-align: center;
+}
+.result-lbl { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.result-val { font-size: 18px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.r-ok { color: var(--teal); }
+.r-warn { color: var(--amber); }
+.r-bad { color: var(--red); }
+
+.insight-box {
+  border-radius: var(--r); padding: 13px 14px;
+  margin-bottom: 12px; border: 0.5px solid;
+  font-size: 13px; line-height: 1.6;
+}
+.ins-ok { background: var(--teal-bg); border-color: rgba(0,212,160,0.25); color: var(--teal); }
+.ins-warn { background: var(--amber-bg); border-color: rgba(255,170,0,0.25); color: var(--amber); }
+.ins-bad { background: var(--red-bg); border-color: rgba(255,92,92,0.25); color: var(--red); }
+.ins-title { font-weight: 600; margin-bottom: 4px; }
+.ins-body { opacity: 0.85; font-size: 12px; }
+
+.savol-box {
+  background: var(--purple-bg); border: 0.5px solid rgba(155,143,245,0.25);
+  border-radius: var(--r); padding: 13px 14px; margin-bottom: 12px;
+}
+.savol-title { font-size: 11px; font-weight: 600; color: var(--purple); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.savol-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg); border-top: 0.5px solid var(--border);
+  display: flex; padding: 8px 0 20px;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer;
+  padding: 6px 0;
+}
+.nav-icon { font-size: 20px; }
+.nav-lbl { font-size: 10px; color: var(--text3); }
+.nav-item.active .nav-lbl { color: var(--teal); }
+
+/* TABS */
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; }
+.tab {
+  white-space: nowrap; padding: 7px 14px;
+  border-radius: 20px; font-size: 12px; font-weight: 500;
+  border: 0.5px solid var(--border); color: var(--text2);
+  cursor: pointer; transition: all 0.15s; background: transparent;
+}
+.tab.active { background: var(--teal); color: #000; border-color: var(--teal); }
+
+/* QUICK SAVOLLAR */
+.quick-list { display: flex; flex-direction: column; gap: 8px; }
+.quick-item {
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px;
+  display: flex; align-items: flex-start; gap: 10px;
+  cursor: pointer;
+}
+.quick-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--bg3); border: 0.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--teal);
+  flex-shrink: 0; margin-top: 1px;
+}
+.quick-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+.quick-tag { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+/* FADE IN */
+.screen.active { animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.pb-nav { padding-bottom: 80px; }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: Soha tanlash -->
+<div class="screen active" id="s-home">
+<div style="padding-bottom: 80px;">
+  <div class="logo-section">
+    <div class="logo-icon">💊</div>
+    <div class="logo-title">Sales Doctor</div>
+    <div class="logo-sub">KPI kalkulyator · Menejer uchun</div>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" placeholder="Soha qidirish..." id="search-input" oninput="filterSoha(this.value)">
+  </div>
+
+  <div class="section-label">Sohani tanlang</div>
+  <div class="soha-grid" id="soha-grid"></div>
+</div>
+</div>
+
+<!-- SCREEN 2: KPI ro'yxati -->
+<div class="screen" id="s-kpi">
+<div class="pb-nav">
+  <div class="header">
+    <div class="header-back" onclick="goHome()">←</div>
+    <div class="header-title" id="kpi-screen-title">Soha</div>
+    <div class="header-badge" id="kpi-count-badge">5 KPI</div>
+  </div>
+
+  <div class="tabs" id="kpi-tabs"></div>
+  <div id="kpi-list-wrap"></div>
+</div>
+</div>
+
+<!-- SCREEN 3: Kalkulyator -->
+<div class="screen" id="s-calc">
+<div class="pb-nav">
+  <div class="header">
+    <div class="header-back" onclick="goKpi()">←</div>
+    <div class="header-title" id="calc-title">Kalkulyator</div>
+  </div>
+  <div id="calc-body"></div>
+</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="goHome()">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-lbl">Sohalar</div>
+  </div>
+  <div class="nav-item" onclick="showQuick()">
+    <div class="nav-icon">💬</div>
+    <div class="nav-lbl">Savollar</div>
+  </div>
+  <div class="nav-item" onclick="showAtamalar()">
+    <div class="nav-icon">📖</div>
+    <div class="nav-lbl">Atamalar</div>
+  </div>
+</div>
+
+<script>
+const SOHALAR = [
+  {
+    id:'retail', emoji:'🛒', name:'Savdo / Retail',
+    kpis:[
+      {
+        name:'Tovar aylanish tezligi',
+        ok:'2–4x/oy', warn:'30–60 kun', bad:'60+ kun',
+        question:'"Tovaringiz omborida o\'rtacha necha kun turadi?"',
+        tag:'Inventory Turnover',
+        calc:'turnover'
+      },
+      {
+        name:'Savdo konvertatsiyasi',
+        ok:'35–60%', warn:'20–35%', bad:'<20%',
+        question:'"Kuniga nechta kishi kiradi, nechta xarid qiladi?"',
+        tag:'Conversion Rate',
+        calc:'conversion'
+      },
+      {
+        name:'Gross Margin',
+        ok:'25–35%', warn:'15–25%', bad:'<15%',
+        question:'"Sotgan narxingiz va sotib olgan narxingiz farqi qancha?"',
+        tag:'Yalpi marja',
+        calc:'margin'
+      },
+      {
+        name:'Takroriy mijoz (LTV)',
+        ok:'40–60%', warn:'25–40%', bad:'<25%',
+        question:'"Mijozlaringizdan necha foizi qaytib keladi?"',
+        tag:'LTV / Qaytuvchi',
+        calc:'ltv_retail'
+      },
+      {
+        name:'Dead Stock',
+        ok:'<10%', warn:'10–25%', bad:'25%+',
+        question:'"90 kundan beri sotilmagan tovarlaringiz bormi?"',
+        tag:'Turib qolgan tovar',
+        calc:'deadstock'
+      }
+    ]
+  },
+  {
+    id:'xizmat', emoji:'💆', name:'Xizmat ko\'rsatish',
+    kpis:[
+      {
+        name:'Utilization Rate',
+        ok:'70–85%', warn:'50–70%', bad:'<50%',
+        question:'"Usta kuniga necha soat mijozga xizmat qiladi?"',
+        tag:'Bandlik darajasi',
+        calc:'utilization'
+      },
+      {
+        name:'Booking Rate',
+        ok:'80%+', warn:'50–80%', bad:'<50%',
+        question:'"Kunlik vaqt uyachalaridan nechta bron qilingan?"',
+        tag:'Bron to\'laligi',
+        calc:'booking'
+      },
+      {
+        name:'No-show %',
+        ok:'<5%', warn:'5–10%', bad:'10%+',
+        question:'"Bron qilib, kelmay qolganlar bormi?"',
+        tag:'Kelmay qolish',
+        calc:'noshow'
+      },
+      {
+        name:'LTV (yillik mijoz qiymati)',
+        ok:'1.5–5 mln', warn:'600K–1.5M', bad:'<600K',
+        question:'"Bir mijoz yiliga o\'rtacha qancha pul to\'laydi?"',
+        tag:'Lifetime Value',
+        calc:'ltv_xizmat'
+      },
+      {
+        name:'Churn Rate',
+        ok:'<5%/oy', warn:'5–10%', bad:'10%+',
+        question:'"Har oy o\'rtacha necha mijoz xizmatdan chiqib ketadi?"',
+        tag:'Mijoz yo\'qotish',
+        calc:'churn'
+      }
+    ]
+  },
+  {
+    id:'ecom', emoji:'🛍', name:'E-Commerce',
+    kpis:[
+      {
+        name:'CAC / LTV nisbati',
+        ok:'LTV ≥3x CAC', warn:'1.5–3x', bad:'<1.5x',
+        question:'"Bir yangi mijoz jalb qilishga qancha sarf qilasiz?"',
+        tag:'CAC / LTV',
+        calc:'cac_ltv'
+      },
+      {
+        name:'ROAS',
+        ok:'≥3x', warn:'2–3x', bad:'<2x',
+        question:'"Reklamaga sarflagan puldan qancha sotuv bo\'ldi?"',
+        tag:'Reklama qaytimi',
+        calc:'roas'
+      },
+      {
+        name:'Konvertatsiya',
+        ok:'3–6% Uzum', warn:'1–2%', bad:'<1%',
+        question:'"Sahifaga kirganlardan necha foizi xarid qildi?"',
+        tag:'Conversion Rate',
+        calc:'ecom_conv'
+      },
+      {
+        name:'Cancellation %',
+        ok:'≤7%', warn:'7–15%', bad:'15%+',
+        question:'"Buyurtmalardan necha foizi bekor qilinadi?"',
+        tag:'Bekor qilish',
+        calc:'cancel'
+      }
+    ]
+  },
+  {
+    id:'talim', emoji:'📚', name:'Ta\'lim / O\'quv markaz',
+    kpis:[
+      {
+        name:'Bepul → Pulli konversiya',
+        ok:'40–60%', warn:'30–40%', bad:'<30%',
+        question:'"Bepul darsga kelganlardan necha foizi kursga yozildi?"',
+        tag:'Lead to Enrollment',
+        calc:'talim_conv'
+      },
+      {
+        name:'Student Churn',
+        ok:'<5%/oy', warn:'5–10%', bad:'10%+',
+        question:'"Har oy nechta o\'quvchi kursni tashlab ketadi?"',
+        tag:'Talaba yo\'qotish',
+        calc:'student_churn'
+      },
+      {
+        name:'Guruh to\'lishi',
+        ok:'80%+', warn:'60–80%', bad:'<60%',
+        question:'"Guruhda nechta o\'rin bor, nechta band?"',
+        tag:'Group Fill Rate',
+        calc:'group_fill'
+      },
+      {
+        name:'LTV vs CAC',
+        ok:'LTV ≥3x CAC', warn:'1.5–3x', bad:'<1.5x',
+        question:'"Bir o\'quvchini jalb qilish qancha turadi?"',
+        tag:'Daromad vs xarajat',
+        calc:'talim_ltv'
+      }
+    ]
+  },
+  {
+    id:'b2b', emoji:'🤝', name:'B2B xizmatlar',
+    kpis:[
+      {
+        name:'MRR o\'sishi',
+        ok:'10–20%/oy', warn:'0–10%', bad:'Stagnatsiya',
+        question:'"Oylik takrorlanuvchi daromadingiz o\'syaptimi?"',
+        tag:'Monthly Recurring Revenue',
+        calc:'mrr'
+      },
+      {
+        name:'NRR',
+        ok:'100%+', warn:'80–100%', bad:'<80%',
+        question:'"O\'tgan yilgi mijozlardan bu yil ko\'proq oldingizmi?"',
+        tag:'Net Revenue Retention',
+        calc:'nrr'
+      },
+      {
+        name:'Lid → Klient konversiya',
+        ok:'30–50%', warn:'10–30%', bad:'<10%',
+        question:'"10 ta taklif yuborsangiz, nechta shartnomaga aylanadi?"',
+        tag:'Win Rate',
+        calc:'b2b_conv'
+      },
+      {
+        name:'Loyiha marja',
+        ok:'40–60%', warn:'25–40%', bad:'<25%',
+        question:'"Loyiha narxidan xarajat chiqarilganda qancha qoladi?"',
+        tag:'Project Margin',
+        calc:'proj_margin'
+      }
+    ]
+  },
+  {
+    id:'horeca', emoji:'🍽', name:'HoReCa',
+    kpis:[
+      {
+        name:'Table Turnover Rate',
+        ok:'Fast food: 8–15x', warn:'3–6x', bad:'<3x',
+        question:'"Bir stol kuniga necha marta turli mijozlarga xizmat qildi?"',
+        tag:'Stol aylanishi',
+        calc:'table_turn'
+      },
+      {
+        name:'Food Cost %',
+        ok:'28–35%', warn:'35–45%', bad:'45%+',
+        question:'"Sotuv daromadingizdan mahsulot xarajati necha foiz?"',
+        tag:'Oziq-ovqat xarajati',
+        calc:'food_cost'
+      },
+      {
+        name:'Occupancy Rate',
+        ok:'65%+', warn:'45–65%', bad:'<45%',
+        question:'"Xonalaringizning necha foizi band bo\'ladi?"',
+        tag:'Band bo\'lish darajasi',
+        calc:'occupancy'
+      }
+    ]
+  },
+  {
+    id:'ishlab', emoji:'🏭', name:'Ishlab chiqarish',
+    kpis:[
+      {
+        name:'OEE',
+        ok:'75–85%', warn:'60–75%', bad:'<60%',
+        question:'"Uskunalar qanchalik samarali ishlamoqda?"',
+        tag:'Overall Equipment Effectiveness',
+        calc:'oee'
+      },
+      {
+        name:'DSI (Zaxira kunlari)',
+        ok:'7–14 kun', warn:'14–30 kun', bad:'30+ kun',
+        question:'"Omboringizda qancha kunlik tovar zaxirasi bor?"',
+        tag:'Days Sales of Inventory',
+        calc:'dsi'
+      },
+      {
+        name:'Defekt %',
+        ok:'<1%', warn:'1–3%', bad:'3%+',
+        question:'"Ishlab chiqarilgan mahsulotdan necha foizi nuqsonli?"',
+        tag:'Defect Rate',
+        calc:'defect'
+      }
+    ]
+  },
+  {
+    id:'qurilish', emoji:'🏗', name:'Qurilish',
+    kpis:[
+      {
+        name:'Gross Margin',
+        ok:'25–35%', warn:'20–25%', bad:'<20%',
+        question:'"Loyiha narxidan barcha xarajatlar chiqarilsa necha foiz qoladi?"',
+        tag:'Loyiha marjasi',
+        calc:'qurilish_margin'
+      },
+      {
+        name:'Muddat saqlash %',
+        ok:'80%+', warn:'60–80%', bad:'<60%',
+        question:'"Loyihalaringiz rejalashtirilgan muddatda tugaydimi?"',
+        tag:'Schedule Performance',
+        calc:'schedule'
+      },
+      {
+        name:'Cost Overrun %',
+        ok:'<15%', warn:'15–25%', bad:'25%+',
+        question:'"Smeta va haqiqiy xarajat farqi necha foiz bo\'ladi?"',
+        tag:'Smeta oshib ketish',
+        calc:'cost_overrun'
+      }
+    ]
+  }
+];
+
+const CALCS = {
+  turnover: {
+    title: 'Tovar aylanish kalkulyatori',
+    inputs: [
+      {id:'stock', label:'Tovar zaxirasi (mln so\'m)', min:1, max:500, step:1, val:50, unit:'mln'},
+      {id:'daily_sale', label:'Kunlik sotuv (mln so\'m)', min:0.5, max:50, step:0.5, val:3, unit:'mln'}
+    ],
+    calc(v){
+      const dsi = Math.round(v.stock / v.daily_sale);
+      const monthly = Math.round(30 / dsi * 10) / 10;
+      let zone, ins;
+      if(dsi <= 15){ zone='ok'; ins={t:'Sog\'lom — tovar tez aylanmoqda', b:`DSI ${dsi} kun. Zaxira optimal.`}; }
+      else if(dsi <= 45){ zone='warn'; ins={t:`Ehtiyot — DSI ${dsi} kun`, b:`Maqsad: 15 kun. Zaxirani kamaytirish kerak.`}; }
+      else{ zone='bad'; ins={t:`Xavf — tovar ${dsi} kunda aylanadi!`, b:`${Math.round(v.stock*0.4)} mln so'm muzlagan kapital.`}; }
+      return { results:[{l:'DSI (kunlarda)',v:dsi+'kun'},{l:'Aylanish/oy',v:monthly+'x'}], zone, ins };
+    },
+    savol: '"Tovaringiz omborida o\'rtacha necha kun turadi? Va kunlik sotuvingiz qancha?"'
+  },
+  conversion: {
+    title: 'Konvertatsiya kalkulyatori',
+    inputs: [
+      {id:'visitors', label:'Kunlik tashrif (kishi)', min:10, max:1000, step:10, val:100, unit:'kishi'},
+      {id:'buyers', label:'Xarid qilganlar (kishi)', min:1, max:500, step:1, val:40, unit:'kishi'}
+    ],
+    calc(v){
+      const cr = Math.round(Math.min(v.buyers,v.visitors)/v.visitors*100);
+      let zone, ins;
+      if(cr>=35){ zone='ok'; ins={t:`Sog'lom — CR ${cr}%`, b:'Oflayn do\'kon uchun norma 35–60%.'}; }
+      else if(cr>=20){ zone='warn'; ins={t:`CR ${cr}% — pastroq`, b:'Marketplace: 3–8%, oflayn: 35–60%. Yaxshilash mumkin.'}; }
+      else{ zone='bad'; ins={t:`CR ${cr}% — juda past!`, b:'100 kishidan faqat '+cr+' tasi xarid qilyapti. Skript va savdo texnikasini ko\'rish kerak.'}; }
+      return { results:[{l:'Konvertatsiya',v:cr+'%'},{l:'Yo\'qotilgan',v:(v.visitors-Math.min(v.buyers,v.visitors))+'ta'}], zone, ins };
+    },
+    savol: '"Kuniga nechta kishi do\'kongizga kiradi va nechta xarid qiladi?"'
+  },
+  margin: {
+    title: 'Gross Margin kalkulyatori',
+    inputs: [
+      {id:'revenue', label:'Sotuv narxi (ming so\'m)', min:10, max:5000, step:10, val:300, unit:'K'},
+      {id:'cogs', label:'Tannarx (ming so\'m)', min:5, max:4000, step:5, val:195, unit:'K'}
+    ],
+    calc(v){
+      const gm = Math.round((v.revenue-v.cogs)/v.revenue*100);
+      let zone, ins;
+      if(gm>=25){ zone='ok'; ins={t:`GM ${gm}% — sog'lom`, b:'Norma: 25–35%. Yaxshi marja.'}; }
+      else if(gm>=15){ zone='warn'; ins={t:`GM ${gm}% — past`, b:'15–25% ehtiyot zona. Xarajatlarni kamaytirish yoki narxni oshirish kerak.'}; }
+      else{ zone='bad'; ins={t:`GM ${gm}% — xavfli!`, b:'15% dan past — barcha xarajatlar chiqarilsa zarar ko\'rinadi.'}; }
+      return { results:[{l:'Gross Margin',v:gm+'%'},{l:'Foyda/dona',v:(v.revenue-v.cogs)+'K'}], zone, ins };
+    },
+    savol: '"Tovar narxingiz qancha? Uni sotib olish narxi qancha?"'
+  },
+  utilization: {
+    title: 'Utilization Rate kalkulyatori',
+    inputs: [
+      {id:'work_hours', label:'Ish soati (kun)', min:4, max:12, step:1, val:8, unit:'soat'},
+      {id:'busy_hours', label:'Mijozga sarflangan', min:1, max:12, step:1, val:5, unit:'soat'},
+      {id:'rate', label:'1 soat daromad (K so\'m)', min:20, max:500, step:10, val:100, unit:'K'}
+    ],
+    calc(v){
+      const busy = Math.min(v.busy_hours, v.work_hours);
+      const ur = Math.round(busy/v.work_hours*100);
+      const lost = (v.work_hours-busy)*v.rate*1000;
+      const lostMonth = lost*26;
+      let zone, ins;
+      if(ur>=70){ zone='ok'; ins={t:`Utilization ${ur}% — sog'lom`, b:`Oyiga yo'qolgan: ${fmt(lostMonth)} so'm. Online bron qo'shsa optimallashtirish mumkin.`}; }
+      else if(ur>=50){ zone='warn'; ins={t:`${ur}% — oyiga ${fmt(lostMonth)} yo'qolmoqda`, b:'Navbat tizimi va marketing kerak.'}; }
+      else{ zone='bad'; ins={t:`Xavf! ${ur}% utilization`, b:`Oyiga ${fmt(lostMonth)} so'm yo'qolmoqda. Ustaning ${100-ur}% vaqti bo'sh.`}; }
+      return { results:[{l:'Utilization',v:ur+'%'},{l:'Yo\'qotish/kun',v:fmt(lost)+'so\'m'}], zone, ins };
+    },
+    savol: '"Ustangiz kuniga necha soat ishlaydi? Necha soati mijozga sarflanadi?"'
+  },
+  booking: {
+    title: 'Booking Rate kalkulyatori',
+    inputs: [
+      {id:'total_slots', label:'Jami vaqt uyachalari', min:4, max:30, step:1, val:10, unit:'ta'},
+      {id:'booked', label:'Bron qilingan', min:1, max:30, step:1, val:6, unit:'ta'},
+      {id:'price', label:'1 xizmat narxi (K so\'m)', min:20, max:1000, step:10, val:150, unit:'K'}
+    ],
+    calc(v){
+      const booked = Math.min(v.booked, v.total_slots);
+      const br = Math.round(booked/v.total_slots*100);
+      const lostDaily = (v.total_slots-booked)*v.price*1000;
+      const lostMonthly = lostDaily*26;
+      let zone, ins;
+      if(br>=80){ zone='ok'; ins={t:`Booking Rate ${br}% — sog'lom`, b:'Norma 80%+. Navbat tizimi yaxshi ishlayapti.'}; }
+      else if(br>=50){ zone='warn'; ins={t:`${br}% bron — oyiga ${fmt(lostMonthly)} yo'qolmoqda`, b:'Online bron va eslatma SMS bilan 80% ga chiqarish mumkin.'}; }
+      else{ zone='bad'; ins={t:`Xavf! ${br}% bron`, b:`Kabina bo'sh turadi. Oyiga ${fmt(lostMonthly)} so'm yo'qolmoqda.`}; }
+      return { results:[{l:'Booking Rate',v:br+'%'},{l:'Yo\'qotish/oy',v:fmt(lostMonthly)+'so\'m'}], zone, ins };
+    },
+    savol: '"Kunlik nechta vaqt uyachasiz bor? Nechta haqiqatan bron qilingan?"'
+  },
+  noshow: {
+    title: 'No-show kalkulyatori',
+    inputs: [
+      {id:'bookings', label:'Kunlik bronlar soni', min:5, max:50, step:1, val:15, unit:'ta'},
+      {id:'noshow_count', label:'Kelmay qolganlar', min:0, max:20, step:1, val:3, unit:'ta'},
+      {id:'service_price', label:'Xizmat narxi (K so\'m)', min:20, max:500, step:10, val:150, unit:'K'}
+    ],
+    calc(v){
+      const ns = Math.min(v.noshow_count, v.bookings);
+      const nsPct = Math.round(ns/v.bookings*100);
+      const lostDay = ns*v.service_price*1000;
+      const lostMonth = lostDay*26;
+      let zone, ins;
+      if(nsPct<5){ zone='ok'; ins={t:`No-show ${nsPct}% — norma doirasida`, b:'Depozit tizimi bilan 3% dan pastga tushirish mumkin.'}; }
+      else if(nsPct<10){ zone='warn'; ins={t:`No-show ${nsPct}% — oyiga ${fmt(lostMonth)} yo'qolmoqda`, b:'Eslatma SMS va kichik depozit joriy qilish kerak.'}; }
+      else{ zone='bad'; ins={t:`No-show ${nsPct}% — kritik!`, b:`Oyiga ${fmt(lostMonth)} so'm to'g'ridan-to'g'ri zarar. Depozit tizimi darhol kerak.`}; }
+      return { results:[{l:'No-show %',v:nsPct+'%'},{l:'Yo\'qotish/oy',v:fmt(lostMonth)+'so\'m'}], zone, ins };
+    },
+    savol: '"Bron qilib, kelmay qolganlar bormi? Taxminan necha foiz?"'
+  },
+  churn: {
+    title: 'Churn Rate kalkulyatori',
+    inputs: [
+      {id:'total_clients', label:'Faol mijozlar soni', min:20, max:1000, step:10, val:200, unit:'ta'},
+      {id:'left_clients', label:'Bu oy ketganlari', min:1, max:100, step:1, val:20, unit:'ta'},
+      {id:'avg_check', label:'O\'rtacha to\'lov (K so\'m)', min:50, max:2000, step:50, val:500, unit:'K'}
+    ],
+    calc(v){
+      const left = Math.min(v.left_clients, v.total_clients);
+      const churn = Math.round(left/v.total_clients*100);
+      const lostMonth = left*v.avg_check*1000;
+      const avgMonths = churn > 0 ? Math.round(100/churn) : 99;
+      let zone, ins;
+      if(churn<5){ zone='ok'; ins={t:`Churn ${churn}% — sog'lom`, b:`O'rtacha mijoz ${avgMonths} oy qoladi. LTV yuqori.`}; }
+      else if(churn<10){ zone='warn'; ins={t:`Churn ${churn}% — oyiga ${fmt(lostMonth)} yo'qolmoqda`, b:'Qaytarish kampaniyasi va sodiqlik dasturi kerak.'}; }
+      else{ zone='bad'; ins={t:`Xavf! Churn ${churn}%`, b:`Oyiga ${left} ta mijoz ketmoqda = ${fmt(lostMonth)} so'm. 6 oyda bazaning katta qismi yangilanadi.`}; }
+      return { results:[{l:'Churn Rate',v:churn+'%'},{l:'Yo\'qotish/oy',v:fmt(lostMonth)+'so\'m'}], zone, ins };
+    },
+    savol: '"Har oy o\'rtacha necha ta mijoz xizmatni to\'xtatadi?"'
+  },
+  roas: {
+    title: 'ROAS kalkulyatori',
+    inputs: [
+      {id:'ad_spend', label:'Reklama xarajati (K so\'m)', min:100, max:10000, step:100, val:2000, unit:'K'},
+      {id:'ad_revenue', label:'Reklama orqali sotuv (K)', min:100, max:50000, step:100, val:8000, unit:'K'}
+    ],
+    calc(v){
+      const roas = Math.round(v.ad_revenue/v.ad_spend*10)/10;
+      const romi = Math.round((v.ad_revenue-v.ad_spend)/v.ad_spend*100);
+      let zone, ins;
+      if(roas>=3){ zone='ok'; ins={t:`ROAS ${roas}x — sog'lom`, b:`ROMI ${romi}%. Har 1 so'm reklamaga ${roas} so'm daromad.`}; }
+      else if(roas>=2){ zone='warn'; ins={t:`ROAS ${roas}x — me'yorida`, b:'Maqsad: 3x. Targeting va kreativni optimallashtirish kerak.'}; }
+      else{ zone='bad'; ins={t:`ROAS ${roas}x — zarar!`, b:`Reklama samarasiz. Har 1 so'm sarflab ${roas} so'm qaytmoqda.`}; }
+      return { results:[{l:'ROAS',v:roas+'x'},{l:'ROMI',v:romi+'%'}], zone, ins };
+    },
+    savol: '"Reklamaga qancha sarf qilyapsiz? Reklama orqali qancha sotuv bo\'lyapti?"'
+  },
+  mrr: {
+    title: 'MRR o\'sish kalkulyatori',
+    inputs: [
+      {id:'mrr_prev', label:'O\'tgan oy MRR (mln)', min:1, max:500, step:1, val:50, unit:'mln'},
+      {id:'mrr_curr', label:'Bu oy MRR (mln)', min:1, max:600, step:1, val:57, unit:'mln'}
+    ],
+    calc(v){
+      const growth = Math.round((v.mrr_curr-v.mrr_prev)/v.mrr_prev*100*10)/10;
+      const delta = v.mrr_curr - v.mrr_prev;
+      let zone, ins;
+      if(growth>=10){ zone='ok'; ins={t:`MRR o'sishi ${growth}% — ajoyib!`, b:`+${delta} mln so'm. Norma: 10–20%/oy.`}; }
+      else if(growth>0){ zone='warn'; ins={t:`MRR o'sishi ${growth}% — past`, b:'Maqsad 10%+ oyiga. Upsell va yangi mijoz jalb kuchaytirish kerak.'}; }
+      else{ zone='bad'; ins={t:`MRR ${growth}% — stagnatsiya yoki kamayish!`, b:`${Math.abs(delta)} mln yo'qoldi. Churn va yangi sotuv strategiyasini ko'rish kerak.`}; }
+      return { results:[{l:'MRR o\'sish',v:growth+'%'},{l:'Delta',v:(delta>=0?'+':'')+delta+'mln'}], zone, ins };
+    },
+    savol: '"O\'tgan oy va bu oy oylik daromadingiz qancha edi?"'
+  },
+  nrr: {
+    title: 'NRR kalkulyatori',
+    inputs: [
+      {id:'base_mrr', label:'Boshlang\'ich MRR (mln)', min:1, max:500, step:1, val:100, unit:'mln'},
+      {id:'upsell_pct', label:'Upsell % (yillik)', min:0, max:50, step:1, val:15, unit:'%'},
+      {id:'churn_pct', label:'Churn % (yillik)', min:1, max:40, step:1, val:10, unit:'%'}
+    ],
+    calc(v){
+      const end = v.base_mrr*(1+v.upsell_pct/100-v.churn_pct/100);
+      const nrr = Math.round(end/v.base_mrr*100);
+      let zone, ins;
+      if(nrr>=110){ zone='ok'; ins={t:`NRR ${nrr}% — WOW!`, b:'Yangi mijoz qidirmasdan ham o\'syapsiz. Investor shu raqamga qaraydi.'}; }
+      else if(nrr>=100){ zone='ok'; ins={t:`NRR ${nrr}% — sog'lom`, b:'Mavjud mijozlardan daromad o\'sib boryapti.'}; }
+      else if(nrr>=80){ zone='warn'; ins={t:`NRR ${nrr}% — "kema teshik"`, b:'Yangi mijoz jalb qilsangiz ham ketayotganlar bilan daromad o\'smaydi.'}; }
+      else{ zone='bad'; ins={t:`NRR ${nrr}% — xavfli!`, b:'Biznes erib bormoqda. Churn sabablari darhol tahlil qilinsin.'}; }
+      return { results:[{l:'NRR',v:nrr+'%'},{l:'Trend',v:nrr>=100?'↑ O\'sish':'↓ Kamayish'}], zone, ins };
+    },
+    savol: '"O\'tgan yilgi mijozlaringizdan bu yil ko\'proq daromad oldingizmi?"'
+  },
+  talim_conv: {
+    title: 'Bepul → Pulli konversiya',
+    inputs: [
+      {id:'free_attendees', label:'Bepul darsga kelganlar', min:10, max:500, step:5, val:100, unit:'kishi'},
+      {id:'enrolled', label:'Kursga yozilganlar', min:1, max:300, step:1, val:40, unit:'kishi'},
+      {id:'course_price', label:'Kurs narxi (K so\'m)', min:100, max:5000, step:100, val:1200, unit:'K'}
+    ],
+    calc(v){
+      const enrolled = Math.min(v.enrolled, v.free_attendees);
+      const cr = Math.round(enrolled/v.free_attendees*100);
+      const revenue = enrolled*v.course_price*1000;
+      const missed = (v.free_attendees-enrolled)*v.course_price*1000;
+      let zone, ins;
+      if(cr>=40){ zone='ok'; ins={t:`Konversiya ${cr}% — sog'lom`, b:`Norma 40–60%. Daromad: ${fmt(revenue)} so'm.`}; }
+      else if(cr>=30){ zone='warn'; ins={t:`Konversiya ${cr}% — past`, b:`${v.free_attendees-enrolled} ta kishi yozilmadi. ${fmt(missed)} so'm potensial yo'qoldi.`}; }
+      else{ zone='bad'; ins={t:`Konversiya ${cr}% — skript muammosi!`, b:`Bepuldan pulli ga o'tish qiyin. Taklif va skriptni qayta ko'rish kerak.`}; }
+      return { results:[{l:'Konversiya',v:cr+'%'},{l:'Daromad',v:fmt(revenue)+'so\'m'}], zone, ins };
+    },
+    savol: '"Bepul darsga necha kishi keladi? Nechta kursga yoziladi?"'
+  },
+  student_churn: {
+    title: 'Student Churn kalkulyatori',
+    inputs: [
+      {id:'students', label:'Faol o\'quvchilar soni', min:20, max:1000, step:10, val:200, unit:'ta'},
+      {id:'left_students', label:'Bu oy tashlab ketganlar', min:1, max:100, step:1, val:20, unit:'ta'},
+      {id:'course_price2', label:'Kurs narxi (K so\'m)', min:100, max:5000, step:100, val:800, unit:'K'}
+    ],
+    calc(v){
+      const left = Math.min(v.left_students, v.students);
+      const churn = Math.round(left/v.students*100);
+      const lostMonth = left*v.course_price2*1000;
+      const in6months = Math.round(v.students*Math.pow(1-churn/100,6));
+      let zone, ins;
+      if(churn<5){ zone='ok'; ins={t:`Student Churn ${churn}% — sog'lom`, b:'Norma <5%. O\'quvchilar qolmoqda.'}; }
+      else if(churn<10){ zone='warn'; ins={t:`${churn}% — oyiga ${fmt(lostMonth)} yo'qolmoqda`, b:`6 oyda ${v.students-in6months} ta o'quvchi ketadi. Sababini aniqlash kerak.`}; }
+      else{ zone='bad'; ins={t:`Churn ${churn}% — kritik!`, b:`6 oyda ${v.students} dan ${in6months} ta qoladi. Kurs sifati yoki o'qituvchi muammosi.`}; }
+      return { results:[{l:'Student Churn',v:churn+'%'},{l:'6 oyda qoladi',v:in6months+'ta'}], zone, ins };
+    },
+    savol: '"Har oy nechta o\'quvchi kursni yarim yo\'lda tashlab ketadi?"'
+  },
+  group_fill: {
+    title: 'Guruh to\'lishi kalkulyatori',
+    inputs: [
+      {id:'group_capacity', label:'Guruh sig\'imi (o\'rin)', min:5, max:50, step:1, val:15, unit:'ta'},
+      {id:'enrolled_count', label:'Hozir yozilganlar', min:1, max:50, step:1, val:11, unit:'ta'},
+      {id:'lesson_price', label:'Kurs narxi (K so\'m)', min:100, max:3000, step:100, val:800, unit:'K'}
+    ],
+    calc(v){
+      const enrolled = Math.min(v.enrolled_count, v.group_capacity);
+      const fill = Math.round(enrolled/v.group_capacity*100);
+      const empty = v.group_capacity - enrolled;
+      const lost = empty*v.lesson_price*1000;
+      let zone, ins;
+      if(fill>=80){ zone='ok'; ins={t:`Guruh ${fill}% to'lgan — sog'lom`, b:'Norma 80%+. Ijara va maosh qoplanmoqda.'}; }
+      else if(fill>=60){ zone='warn'; ins={t:`Guruh ${fill}% — ${empty} ta o'rin bo'sh`, b:`${fmt(lost)} so'm potensial yo'qolmoqda. Marketing yoki chegirma kerak.`}; }
+      else{ zone='bad'; ins={t:`Guruh ${fill}% — zarar zonasi!`, b:`${empty} ta o'rin bo'sh. Ijara + maosh qoplanmaydi. Guruhni birlashtirish kerak.`}; }
+      return { results:[{l:'Guruh to\'lishi',v:fill+'%'},{l:'Bo\'sh o\'rin',v:empty+'ta'}], zone, ins };
+    },
+    savol: '"Guruhda nechta o\'rin bor? Hozir nechta o\'quvchi bor?"'
+  },
+  table_turn: {
+    title: 'Table Turnover kalkulyatori',
+    inputs: [
+      {id:'tables', label:'Stollar soni', min:4, max:50, step:1, val:12, unit:'ta'},
+      {id:'sit_time', label:'O\'rtacha o\'tirish (daqiqa)', min:10, max:90, step:5, val:35, unit:'daq'},
+      {id:'work_h', label:'Ish soati', min:8, max:16, step:1, val:12, unit:'soat'},
+      {id:'check', label:'O\'rtacha chek (K so\'m)', min:15, max:500, step:5, val:65, unit:'K'}
+    ],
+    calc(v){
+      const turnPerDay = Math.round(v.work_h*60/v.sit_time*10)/10;
+      const guests = Math.round(v.tables*turnPerDay*0.72);
+      const revenue = guests*v.check*1000;
+      const optTurn = Math.round(v.work_h*60/20*10)/10;
+      const optRev = Math.round(v.tables*optTurn*0.72)*v.check*1000;
+      const bonus = (optRev-revenue)*26;
+      let zone, ins;
+      if(turnPerDay>=10){ zone='ok'; ins={t:`${turnPerDay}x — fast food normasi`, b:'Stollar yaxshi aylanmoqda.'}; }
+      else if(turnPerDay>=6){ zone='warn'; ins={t:`${turnPerDay}x — yaxshilash mumkin`, b:`Vaqtni 5 daqiqaga qisqartirsa oyiga +${fmt(bonus)} so'm.`}; }
+      else{ zone='bad'; ins={t:`${turnPerDay}x — sekin aylanmoqda`, b:`Mijoz ${v.sit_time} daqiqa o'tiradi. Menyu va xizmat tezligini ko'rish kerak.`}; }
+      return { results:[{l:'Aylanish/kun',v:turnPerDay+'x'},{l:'Kunlik daromad',v:fmt(revenue)+'so\'m'}], zone, ins };
+    },
+    savol: '"Mijoz o\'rtacha necha daqiqa o\'tiradi? Kuniga necha stol bor?"'
+  },
+  food_cost: {
+    title: 'Food Cost kalkulyatori',
+    inputs: [
+      {id:'fc_revenue', label:'Oylik sotuv (mln so\'m)', min:5, max:500, step:5, val:50, unit:'mln'},
+      {id:'fc_cost', label:'Mahsulot xarajati (mln)', min:1, max:300, step:1, val:17, unit:'mln'}
+    ],
+    calc(v){
+      const fc = Math.round(v.fc_cost/v.fc_revenue*100);
+      const labor = 30;
+      const prime = fc + labor;
+      let zone, ins;
+      if(fc<=35){ zone='ok'; ins={t:`Food Cost ${fc}% — norma doirasida`, b:`Prime Cost (${prime}%) — norma 60–65%.`}; }
+      else if(fc<=45){ zone='warn'; ins={t:`Food Cost ${fc}% — yuqori`, b:'Norma 28–35%. Mahsulot isrof yoki narx muammosi.'}; }
+      else{ zone='bad'; ins={t:`Food Cost ${fc}% — kritik!`, b:'45%+ bo\'lsa marjangiz yo\'q. Menyu narxlari va porsiyalarni ko\'rish kerak.'}; }
+      return { results:[{l:'Food Cost',v:fc+'%'},{l:'Prime Cost est.',v:prime+'%'}], zone, ins };
+    },
+    savol: '"Oylik sotuvingiz qancha? Mahsulot (xom ashyo) xarajatlaringiz qancha?"'
+  },
+  occupancy: {
+    title: 'Occupancy Rate kalkulyatori',
+    inputs: [
+      {id:'total_rooms', label:'Jami xonalar soni', min:5, max:200, step:5, val:30, unit:'ta'},
+      {id:'occupied', label:'Band xonalar (tunda)', min:1, max:200, step:1, val:21, unit:'ta'},
+      {id:'adr', label:'O\'rtacha kechalik tarif ($)', min:10, max:500, step:5, val:80, unit:'$'}
+    ],
+    calc(v){
+      const occ = Math.round(Math.min(v.occupied,v.total_rooms)/v.total_rooms*100);
+      const revpar = Math.round(v.adr*occ/100);
+      const potential = Math.round(v.total_rooms*v.adr*0.85);
+      const actual = Math.round(Math.min(v.occupied,v.total_rooms)*v.adr);
+      let zone, ins;
+      if(occ>=65){ zone='ok'; ins={t:`Occupancy ${occ}% — sog'lom`, b:`RevPAR: $${revpar}. Norma yillik 65%+.`}; }
+      else if(occ>=45){ zone='warn'; ins={t:`Occupancy ${occ}% — past sezon`, b:`RevPAR: $${revpar}. Online platformalar va kanallarni faollashtirish kerak.`}; }
+      else{ zone='bad'; ins={t:`Occupancy ${occ}% — xavfli!`, b:`${v.total_rooms-Math.min(v.occupied,v.total_rooms)} xona bo'sh. Dynamic pricing va OTA kanallarni ko'rish kerak.`}; }
+      return { results:[{l:'Occupancy',v:occ+'%'},{l:'RevPAR',v:'$'+revpar}], zone, ins };
+    },
+    savol: '"Necha xonangiz bor? Bugun nechta band?"'
+  },
+  oee: {
+    title: 'OEE kalkulyatori',
+    inputs: [
+      {id:'avail', label:'Mavjudlik % (ishlamay qolish)', min:50, max:100, step:1, val:90, unit:'%'},
+      {id:'perform', label:'Unumdorlik % (tezlik)', min:50, max:100, step:1, val:88, unit:'%'},
+      {id:'quality', label:'Sifat % (yaroqli mahsulot)', min:50, max:100, step:1, val:95, unit:'%'}
+    ],
+    calc(v){
+      const oee = Math.round(v.avail*v.perform*v.quality/10000);
+      let zone, ins;
+      if(oee>=75){ zone='ok'; ins={t:`OEE ${oee}% — sanoat standarti`, b:'75–85% = sog\'lom ishlab chiqarish.'}; }
+      else if(oee>=60){ zone='warn'; ins={t:`OEE ${oee}% — ehtiyot zona`, b:'60–75% = yaxshilash imkoniyati bor. Texnik xizmat ko\'rish kerak.'}; }
+      else{ zone='bad'; ins={t:`OEE ${oee}% — jiddiy muammo!`, b:'60% past = uskunalar yoki buyurtma muammosi. Darhol tahlil kerak.'}; }
+      return { results:[{l:'OEE',v:oee+'%'},{l:'Holat',v:oee>=75?'Sog\'lom':oee>=60?'Ehtiyot':'Xavf'}], zone, ins };
+    },
+    savol: '"Uskunalaringiz qancha vaqt ishlamay qoladi? Nuqsonli mahsulot foizi qancha?"'
+  },
+  dsi: {
+    title: 'DSI (Zaxira kunlari) kalkulyatori',
+    inputs: [
+      {id:'inv_value', label:'Zaxira qiymati (mln so\'m)', min:1, max:500, step:1, val:30, unit:'mln'},
+      {id:'daily_sales', label:'Kunlik sotuv (mln so\'m)', min:0.5, max:50, step:0.5, val:2, unit:'mln'}
+    ],
+    calc(v){
+      const dsi = Math.round(v.inv_value/v.daily_sales);
+      let zone, ins;
+      if(dsi<=14){ zone='ok'; ins={t:`DSI ${dsi} kun — optimal`, b:'7–14 kun = sog\'lom zaxira. Kapital yaxshi aylanmoqda.'}; }
+      else if(dsi<=30){ zone='warn'; ins={t:`DSI ${dsi} kun — ko'proq zaxira`, b:'14–30 kun = ehtiyot zona. Zaxirani optimallashtirish kerak.'}; }
+      else{ zone='bad'; ins={t:`DSI ${dsi} kun — kapital muzlagan!`, b:`${Math.round(v.inv_value*0.5)} mln so'm ortiqcha zaxira. Buyurtma tizimini ko'rish kerak.`}; }
+      return { results:[{l:'DSI',v:dsi+' kun'},{l:'Holat',v:dsi<=14?'Optimal':dsi<=30?'Ko\'p':'Kritik'}], zone, ins };
+    },
+    savol: '"Omboringizda qancha so\'mlik tovar bor? Kuniga qancha sotuv qilasiz?"'
+  },
+  defect: {
+    title: 'Defekt % kalkulyatori',
+    inputs: [
+      {id:'total_prod', label:'Jami ishlab chiqarilgan (dona)', min:100, max:100000, step:100, val:10000, unit:'dona'},
+      {id:'defective', label:'Nuqsonli mahsulot (dona)', min:0, max:1000, step:10, val:80, unit:'dona'}
+    ],
+    calc(v){
+      const defect = Math.min(v.defective, v.total_prod);
+      const pct = Math.round(defect/v.total_prod*100*10)/10;
+      let zone, ins;
+      if(pct<1){ zone='ok'; ins={t:`Defekt ${pct}% — norma`, b:'<1% = sanoat standarti. Sifat tizimi ishlayapti.'}; }
+      else if(pct<3){ zone='warn'; ins={t:`Defekt ${pct}% — ehtiyot`, b:'1–3% = jarayon tekshiruvi kerak. Qayta ishlash xarajati o\'syapti.'}; }
+      else{ zone='bad'; ins={t:`Defekt ${pct}% — kritik!`, b:'3%+ = distribyutor ishonchini yo\'qotish xavfi. Ishlab chiqarish jarayonini to\'xtatib tekshirish.'}; }
+      return { results:[{l:'Defekt %',v:pct+'%'},{l:'Nuqsonli',v:defect+' dona'}], zone, ins };
+    },
+    savol: '"Ishlab chiqarilgan mahsulotdan necha foizi nuqsonli yoki qaytariladi?"'
+  },
+  qurilish_margin: {
+    title: 'Qurilish Gross Margin kalkulyatori',
+    inputs: [
+      {id:'contract_val', label:'Kontrakt narxi (mln so\'m)', min:10, max:5000, step:10, val:500, unit:'mln'},
+      {id:'direct_cost', label:'To\'g\'ridan-to\'g\'ri xarajat (mln)', min:5, max:4000, step:10, val:350, unit:'mln'}
+    ],
+    calc(v){
+      const gm = Math.round((v.contract_val-v.direct_cost)/v.contract_val*100);
+      let zone, ins;
+      if(gm>=25){ zone='ok'; ins={t:`GM ${gm}% — sog'lom`, b:'25–35% = norma. Material va ishchi nazorat yaxshi.'}; }
+      else if(gm>=20){ zone='warn'; ins={t:`GM ${gm}% — past`, b:'20–25% ehtiyot zona. Xarajatlarni optimallashtirish kerak.'}; }
+      else{ zone='bad'; ins={t:`GM ${gm}% — xavfli!`, b:'20% dan past = overhead va kutilmagan xarajatlar chiqsa zarar ko\'rinadi.'}; }
+      return { results:[{l:'Gross Margin',v:gm+'%'},{l:'Foyda',v:fmt((v.contract_val-v.direct_cost)*1000000)+'so\'m'}], zone, ins };
+    },
+    savol: '"Kontrakt narxi qancha? Material, ishchi va texnika xarajatlari qancha?"'
+  },
+  schedule: {
+    title: 'Muddat saqlash kalkulyatori',
+    inputs: [
+      {id:'total_projects', label:'Jami loyihalar soni', min:2, max:50, step:1, val:10, unit:'ta'},
+      {id:'on_time', label:'Muddatida tugagani', min:1, max:50, step:1, val:7, unit:'ta'}
+    ],
+    calc(v){
+      const onTime = Math.min(v.on_time, v.total_projects);
+      const pct = Math.round(onTime/v.total_projects*100);
+      let zone, ins;
+      if(pct>=80){ zone='ok'; ins={t:`Muddat saqlash ${pct}% — sog'lom`, b:'80%+ norma. Mijoz ishonchi yuqori.'}; }
+      else if(pct>=60){ zone='warn'; ins={t:`${pct}% — kechikish bor`, b:'60–80% ehtiyot. Rejalashtirishni kuchaytirish kerak.'}; }
+      else{ zone='bad'; ins={t:`${pct}% — jiddiy muammo!`, b:'60% past = jarima xavfi va reputatsiya yo\'qotish.'}; }
+      return { results:[{l:'Muddat saqlash',v:pct+'%'},{l:'Kechikkanlar',v:(v.total_projects-onTime)+'ta'}], zone, ins };
+    },
+    savol: '"Necha loyihangiz bor? Qanchasi rejalashtirilgan muddatda tugaydi?"'
+  },
+  cost_overrun: {
+    title: 'Cost Overrun kalkulyatori',
+    inputs: [
+      {id:'budget', label:'Smeta (mln so\'m)', min:10, max:5000, step:10, val:200, unit:'mln'},
+      {id:'actual', label:'Haqiqiy xarajat (mln)', min:10, max:6000, step:10, val:250, unit:'mln'}
+    ],
+    calc(v){
+      const overrun = Math.round((v.actual-v.budget)/v.budget*100);
+      const extra = v.actual - v.budget;
+      let zone, ins;
+      if(overrun<15){ zone='ok'; ins={t:`Overrun ${overrun}% — qabul qilinadi`, b:'<15% = normal. Smeta aniqligi yaxshi.'}; }
+      else if(overrun<25){ zone='warn'; ins={t:`Overrun ${overrun}% — yuqori`, b:`+${extra} mln qo'shimcha xarajat. Mijoz norozilik bildirishi mumkin.`}; }
+      else{ zone='bad'; ins={t:`Overrun ${overrun}% — kritik!`, b:`+${extra} mln = mijoz ishonchi yo'qoladi. Smeta metodologiyasini qayta ko'rish kerak.`}; }
+      return { results:[{l:'Cost Overrun',v:overrun+'%'},{l:'Ortiqcha xarajat',v:extra+'mln'}], zone, ins };
+    },
+    savol: '"Smeta qancha edi? Haqiqiy xarajat qancha bo\'ldi?"'
+  },
+  b2b_conv: {
+    title: 'B2B Win Rate kalkulyatori',
+    inputs: [
+      {id:'proposals', label:'Yuborilgan takliflar', min:5, max:100, step:1, val:20, unit:'ta'},
+      {id:'won', label:'Shartnomaga aylangani', min:1, max:100, step:1, val:8, unit:'ta'}
+    ],
+    calc(v){
+      const won = Math.min(v.won, v.proposals);
+      const wr = Math.round(won/v.proposals*100);
+      let zone, ins;
+      if(wr>=30){ zone='ok'; ins={t:`Win Rate ${wr}% — sog'lom`, b:'30–50% norma. Taklif sifati yuqori.'}; }
+      else if(wr>=10){ zone='warn'; ins={t:`Win Rate ${wr}% — past`, b:'10–30% = taklif (proposal) muammosi. Skript va case study kerak.'}; }
+      else{ zone='bad'; ins={t:`Win Rate ${wr}% — kritik!`, b:'<10% = pricing yoki target mijoz muammosi. Positioning qayta ko\'rish kerak.'}; }
+      return { results:[{l:'Win Rate',v:wr+'%'},{l:'Yutilgan',v:won+'/'+v.proposals}], zone, ins };
+    },
+    savol: '"Oyda nechta taklif yuboryapsiz? Nechta shartnomaga aylanadi?"'
+  },
+  proj_margin: {
+    title: 'B2B Loyiha marja kalkulyatori',
+    inputs: [
+      {id:'proj_price', label:'Loyiha narxi (mln so\'m)', min:1, max:500, step:1, val:20, unit:'mln'},
+      {id:'proj_cost', label:'Kadr + xarajat (mln)', min:0.5, max:400, step:0.5, val:12, unit:'mln'}
+    ],
+    calc(v){
+      const gm = Math.round((v.proj_price-v.proj_cost)/v.proj_price*100);
+      let zone, ins;
+      if(gm>=40){ zone='ok'; ins={t:`Loyiha marja ${gm}% — sog'lom`, b:'40–60% = B2B norma. Kadr va vaqt nazorat yaxshi.'}; }
+      else if(gm>=25){ zone='warn'; ins={t:`Marja ${gm}% — past`, b:'25–40% ehtiyot. Scope creep va ortiqcha kadr xarajatini ko\'rish kerak.'}; }
+      else{ zone='bad'; ins={t:`Marja ${gm}% — zarar!`, b:'<25% = loyiha zararli yoki zo\'rg\'a qoplanadi.'}; }
+      return { results:[{l:'Loyiha marja',v:gm+'%'},{l:'Sof foyda',v:fmt((v.proj_price-v.proj_cost)*1e6)+'so\'m'}], zone, ins };
+    },
+    savol: '"Loyiha narxi qancha? Kadrlar va xarajatlar qancha?"'
+  },
+  ltv_retail: {
+    title: 'LTV kalkulyatori (Retail)',
+    inputs: [
+      {id:'avg_chk', label:'O\'rtacha chek (K so\'m)', min:10, max:2000, step:10, val:300, unit:'K'},
+      {id:'freq', label:'Xarid chastotasi (oy)', min:0.5, max:10, step:0.5, val:2, unit:'marta'},
+      {id:'lifespan', label:'Mijozlik muddati (oy)', min:1, max:36, step:1, val:12, unit:'oy'}
+    ],
+    calc(v){
+      const ltv = Math.round(v.avg_chk*v.freq*v.lifespan);
+      const cac_max = Math.round(ltv/3);
+      let zone, ins;
+      if(v.lifespan>=12){ zone='ok'; ins={t:`LTV ${ltv}K so'm`, b:`Maksimal CAC: ${cac_max}K so'm (LTV/3 qoidasi).`}; }
+      else{ zone='warn'; ins={t:`LTV ${ltv}K so'm — oshirish mumkin`, b:`Mijozlik muddatini uzaytirish = LTV o'sadi.`}; }
+      return { results:[{l:'LTV',v:ltv+'K so\'m'},{l:'Max CAC',v:cac_max+'K so\'m'}], zone, ins };
+    },
+    savol: '"Mijoz o\'rtacha qancha vaqt sizda xarid qiladi? Qancha tez-tez?"'
+  },
+  ltv_xizmat: {
+    title: 'LTV kalkulyatori (Xizmat)',
+    inputs: [
+      {id:'s_check', label:'O\'rtacha chek (K so\'m)', min:20, max:2000, step:20, val:150, unit:'K'},
+      {id:'s_visits', label:'Oylik tashriflar', min:0.5, max:12, step:0.5, val:2, unit:'marta'},
+      {id:'s_months', label:'Mijozlik muddati (oy)', min:1, max:48, step:1, val:18, unit:'oy'}
+    ],
+    calc(v){
+      const ltv = Math.round(v.s_check*v.s_visits*v.s_months)*1000;
+      let zone, ins;
+      if(ltv>=1500000){ zone='ok'; ins={t:`LTV ${fmt(ltv)} so'm — sog'lom`, b:'1.5 mln+ norma. Norma: 1.5–5 mln so\'m.'}; }
+      else if(ltv>=600000){ zone='warn'; ins={t:`LTV ${fmt(ltv)} so'm — past`, b:'600K–1.5 mln ehtiyot zona. Tashrif chastotasini oshirish kerak.'}; }
+      else{ zone='bad'; ins={t:`LTV ${fmt(ltv)} so'm — xavfli!`, b:'<600K = CAC dan past bo\'lishi mumkin. Zarar zona.'}; }
+      return { results:[{l:'Yillik LTV',v:fmt(ltv)+'so\'m'},{l:'Oylik qiymat',v:fmt(v.s_check*v.s_visits*1000)+'so\'m'}], zone, ins };
+    },
+    savol: '"Bir mijoz oyiga necha marta keladi? O\'rtacha chek qancha?"'
+  },
+  cac_ltv: {
+    title: 'CAC / LTV nisbati',
+    inputs: [
+      {id:'cac_val', label:'CAC (K so\'m/mijoz)', min:10, max:2000, step:10, val:100, unit:'K'},
+      {id:'ltv_val', label:'LTV (K so\'m)', min:50, max:10000, step:50, val:900, unit:'K'}
+    ],
+    calc(v){
+      const ratio = Math.round(v.ltv_val/v.cac_val*10)/10;
+      let zone, ins;
+      if(ratio>=3){ zone='ok'; ins={t:`LTV/CAC = ${ratio}x — sog'lom`, b:'≥3x norma. Har 1 so'm marketing xarajati '+ratio+'x daromad beradi.'}; }
+      else if(ratio>=1.5){ zone='warn'; ins={t:`LTV/CAC = ${ratio}x — past`, b:'1.5–3x ehtiyot. Churn kamaytirish yoki CAC tushirish kerak.'}; }
+      else{ zone='bad'; ins={t:`LTV/CAC = ${ratio}x — zarar!`, b:'<1.5x = jalb qilingan mijoz o\'zini oqlamaydi.'}; }
+      return { results:[{l:'LTV/CAC',v:ratio+'x'},{l:'Holat',v:ratio>=3?'Sog\'lom':ratio>=1.5?'Ehtiyot':'Zarar'}], zone, ins };
+    },
+    savol: '"Bir yangi mijoz jalb qilishga qancha sarf qilasiz? U umrboqiy qancha daromad keltiradi?"'
+  },
+  ecom_conv: {
+    title: 'E-com konvertatsiya kalkulyatori',
+    inputs: [
+      {id:'ec_visitors', label:'Oylik tashrif', min:100, max:100000, step:100, val:5000, unit:'ta'},
+      {id:'ec_orders', label:'Buyurtmalar soni', min:1, max:5000, step:10, val:200, unit:'ta'}
+    ],
+    calc(v){
+      const cr = Math.round(Math.min(v.ec_orders,v.ec_visitors)/v.ec_visitors*100*10)/10;
+      let zone, ins;
+      if(cr>=3){ zone='ok'; ins={t:`CR ${cr}% — Uzum normasida`, b:'3–6% Uzum uchun sog\'lom. Instagram: 1.5–3%.'}; }
+      else if(cr>=1){ zone='warn'; ins={t:`CR ${cr}% — yaxshilash kerak`, b:'1–3% past. Rasm sifati, tavsif va narx strategiyasini ko\'rish kerak.'}; }
+      else{ zone='bad'; ins={t:`CR ${cr}% — kritik!`, b:'<1% = mahsulot yoki targeting muammosi. Landing page qayta ko\'rish kerak.'}; }
+      return { results:[{l:'Konvertatsiya',v:cr+'%'},{l:'Buyurtma/oy',v:Math.min(v.ec_orders,v.ec_visitors)+'ta'}], zone, ins };
+    },
+    savol: '"Oyda nechta kishi sahifangizga kiradi? Nechta buyurtma beriladi?"'
+  },
+  cancel: {
+    title: 'Cancellation % kalkulyatori',
+    inputs: [
+      {id:'total_orders', label:'Jami buyurtmalar', min:10, max:10000, step:10, val:500, unit:'ta'},
+      {id:'cancelled', label:'Bekor qilinganlar', min:0, max:1000, step:5, val:40, unit:'ta'},
+      {id:'order_val', label:'O\'rtacha buyurtma (K)', min:20, max:2000, step:10, val:300, unit:'K'}
+    ],
+    calc(v){
+      const cancelled = Math.min(v.cancelled, v.total_orders);
+      const pct = Math.round(cancelled/v.total_orders*100);
+      const lost = cancelled*v.order_val*1000;
+      let zone, ins;
+      if(pct<=7){ zone='ok'; ins={t:`Cancellation ${pct}% — norma`, b:'≤7% Uzum normasi. Reyting xavfsiz.'}; }
+      else if(pct<=15){ zone='warn'; ins={t:`${pct}% — reyting xavfi`, b:`${fmt(lost)} so'm yo'qoldi. Stok nazorati va yetkazish muddatini ko'rish kerak.`}; }
+      else{ zone='bad'; ins={t:`${pct}% — akkaunt xavfi!`, b:'15%+ = platforma jarimasi va reyting tushishi. Darhol sabab aniqlash kerak.'}; }
+      return { results:[{l:'Cancellation',v:pct+'%'},{l:'Yo\'qotish',v:fmt(lost)+'so\'m'}], zone, ins };
+    },
+    savol: '"Buyurtmalaringizning necha foizi bekor qilinadi? Sababi nima?"'
+  },
+  talim_ltv: {
+    title: 'Ta\'lim LTV vs CAC',
+    inputs: [
+      {id:'course_fee', label:'Kurs narxi (K so\'m)', min:100, max:5000, step:100, val:1200, unit:'K'},
+      {id:'repeat_courses', label:'O\'rtacha kurslar soni', min:1, max:5, step:0.5, val:2, unit:'ta'},
+      {id:'talim_cac', label:'CAC (K so\'m)', min:10, max:500, step:10, val:80, unit:'K'}
+    ],
+    calc(v){
+      const ltv = Math.round(v.course_fee*v.repeat_courses);
+      const ratio = Math.round(ltv/v.talim_cac*10)/10;
+      let zone, ins;
+      if(ratio>=3){ zone='ok'; ins={t:`LTV/CAC = ${ratio}x — sog'lom`, b:`LTV ${ltv}K / CAC ${v.talim_cac}K. Biznes o'sishga tayyor.`}; }
+      else if(ratio>=1.5){ zone='warn'; ins={t:`${ratio}x — past`, b:'Upsell (keyingi kurs) va referral bilan LTV ni oshirish kerak.'}; }
+      else{ zone='bad'; ins={t:`${ratio}x — zarar!`, b:'LTV CAC dan past. Marketing xarajatini tushirish yoki kurs narxini oshirish kerak.'}; }
+      return { results:[{l:'LTV',v:ltv+'K so\'m'},{l:'LTV/CAC',v:ratio+'x'}], zone, ins };
+    },
+    savol: '"Kurs narxi qancha? O\'quvchi o\'rtacha necha kurs oladi?"'
+  }
+};
+
+function fmt(n){
+  if(n>=1000000) return (n/1000000).toFixed(1)+' mln';
+  if(n>=1000) return Math.round(n/1000)+'K';
+  return Math.round(n)+'';
+}
+
+let currentSoha = null;
+let currentCalc = null;
+
+function renderSohaGrid(list){
+  const grid = document.getElementById('soha-grid');
+  grid.innerHTML = '';
+  list.forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'soha-card';
+    d.innerHTML = `<div class="soha-emoji">${s.emoji}</div><div class="soha-name">${s.name}</div><div class="soha-kpi-count">${s.kpis.length} ta KPI</div>`;
+    d.onclick = () => openSoha(s);
+    grid.appendChild(d);
+  });
+}
+
+function filterSoha(q){
+  const filtered = q ? SOHALAR.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())) : SOHALAR;
+  renderSohaGrid(filtered);
+}
+
+function openSoha(soha){
+  currentSoha = soha;
+  document.getElementById('kpi-screen-title').textContent = soha.emoji+' '+soha.name;
+  document.getElementById('kpi-count-badge').textContent = soha.kpis.length+' KPI';
+
+  const tabs = document.getElementById('kpi-tabs');
+  tabs.innerHTML = '';
+  const allTab = document.createElement('button');
+  allTab.className = 'tab active'; allTab.textContent = 'Barchasi';
+  allTab.onclick = () => { tabs.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); allTab.classList.add('active'); renderKpiList(soha.kpis); };
+  tabs.appendChild(allTab);
+
+  const calcTab = document.createElement('button');
+  calcTab.className = 'tab'; calcTab.textContent = 'Kalkulyatorlar';
+  calcTab.onclick = () => { tabs.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); calcTab.classList.add('active'); renderKpiList(soha.kpis, true); };
+  tabs.appendChild(calcTab);
+
+  renderKpiList(soha.kpis);
+  showScreen('s-kpi');
+}
+
+function renderKpiList(kpis, calcOnly=false){
+  const wrap = document.getElementById('kpi-list-wrap');
+  wrap.innerHTML = '';
+  kpis.forEach(kpi => {
+    if(calcOnly && !CALCS[kpi.calc]) return;
+    const d = document.createElement('div');
+    d.className = 'kpi-card';
+    d.innerHTML = `
+      <div class="kpi-top">
+        <div class="kpi-name">${kpi.name}</div>
+        ${CALCS[kpi.calc] ? '<div class="kpi-arrow">⚡</div>' : '<div class="kpi-arrow">›</div>'}
+      </div>
+      <div class="kpi-zones">
+        <span class="zone z-ok">✓ ${kpi.ok}</span>
+        <span class="zone z-warn">⚠ ${kpi.warn}</span>
+        <span class="zone z-bad">✗ ${kpi.bad}</span>
+      </div>
+      <div class="kpi-question">${kpi.question}</div>
+    `;
+    if(CALCS[kpi.calc]){
+      d.onclick = () => openCalc(kpi);
+    }
+    wrap.appendChild(d);
+  });
+}
+
+function openCalc(kpi){
+  currentCalc = kpi;
+  const calc = CALCS[kpi.calc];
+  if(!calc) return;
+  document.getElementById('calc-title').textContent = kpi.name;
+  const body = document.getElementById('calc-body');
+  body.innerHTML = '';
+
+  // Sliders
+  const sliderCard = document.createElement('div');
+  sliderCard.className = 'calc-card';
+
+  calc.inputs.forEach(inp => {
+    const row = document.createElement('div');
+    row.className = 'calc-slider-row';
+    row.innerHTML = `
+      <div class="calc-slider-label">${inp.label}</div>
+      <input type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.val}" id="ci-${inp.id}" oninput="updateCalc()">
+      <div class="calc-slider-val" id="cv-${inp.id}">${inp.val} ${inp.unit}</div>
+    `;
+    sliderCard.appendChild(row);
+  });
+  body.appendChild(sliderCard);
+
+  // Results placeholder
+  const resDiv = document.createElement('div');
+  resDiv.id = 'calc-results';
+  body.appendChild(resDiv);
+
+  // Savol box
+  const savolBox = document.createElement('div');
+  savolBox.className = 'savol-box';
+  savolBox.innerHTML = `<div class="savol-title">📞 Menejer savoli</div><div class="savol-text">${calc.savol}</div>`;
+  body.appendChild(savolBox);
+
+  updateCalc();
+  showScreen('s-calc');
+}
+
+function updateCalc(){
+  const kpi = currentCalc;
+  const calc = CALCS[kpi.calc];
+  const vals = {};
+  calc.inputs.forEach(inp => {
+    const el = document.getElementById('ci-'+inp.id);
+    if(!el) return;
+    vals[inp.id] = parseFloat(el.value);
+    document.getElementById('cv-'+inp.id).textContent = el.value+' '+inp.unit;
+  });
+
+  const r = calc.calc(vals);
+  const resDiv = document.getElementById('calc-results');
+  if(!resDiv) return;
+
+  const zoneClass = r.zone==='ok'?'r-ok':r.zone==='warn'?'r-warn':'r-bad';
+  const insClass = r.zone==='ok'?'ins-ok':r.zone==='warn'?'ins-warn':'ins-bad';
+
+  resDiv.innerHTML = `
+    <div class="result-grid">
+      ${r.results.map(res=>`<div class="result-box"><div class="result-lbl">${res.l}</div><div class="result-val ${zoneClass}">${res.v}</div></div>`).join('')}
+    </div>
+    <div class="insight-box ${insClass}">
+      <div class="ins-title">${r.ins.t}</div>
+      <div class="ins-body">${r.ins.b}</div>
+    </div>
+  `;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome(){ showScreen('s-home'); }
+function goKpi(){ showScreen('s-kpi'); }
+
+function showQuick(){
+  showScreen('s-home');
+  document.getElementById('soha-grid').innerHTML = '';
+  document.querySelector('.logo-section').style.display='none';
+  document.querySelector('.search-wrap').style.display='none';
+
+  const quickHTML = `
+    <div class="section-label">Telefonda ishlatiladigan savollar</div>
+    <div class="quick-list">
+      ${[
+        {n:'Savdo',q:'"Oyiga nechta sotuv qilasiz? O\'rtacha chekinggiz qancha?"',t:'AOV · Retail'},
+        {n:'Tovar',q:'"Tovaringiz omborida o\'rtacha necha kun turadi?"',t:'Inventory Turnover'},
+        {n:'Churn',q:'"Har oy necha ta mijoz xizmatni to\'xtatadi?"',t:'Churn Rate · Xizmat'},
+        {n:'Konv.',q:'"Bepul darsga kelganlardan necha foizi kursga yoziladi?"',t:'Talim konversiyasi'},
+        {n:'Marja',q:'"Loyiha narxidan barcha xarajat chiqarilsa necha foiz qoladi?"',t:'Gross Margin · Qurilish'},
+        {n:'Reklama',q:'"Reklamaga qancha sarf qilasiz? Reklama orqali qancha sotuv bo\'ldi?"',t:'ROAS · E-com'},
+        {n:'NRR',q:'"O\'tgan yilgi mijozlaringizdan bu yil ko\'proq daromad oldingizmi?"',t:'NRR · B2B'},
+        {n:'Stol',q:'"Mijoz o\'rtacha necha daqiqa o\'tiradi? Kuniga nechta sotuv?"',t:'Table Turnover · HoReCa'},
+      ].map((item,i)=>`
+        <div class="quick-item">
+          <div class="quick-num">${i+1}</div>
+          <div>
+            <div class="quick-text">${item.q}</div>
+            <div class="quick-tag">${item.t}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  const grid = document.getElementById('soha-grid');
+  grid.outerHTML = `<div id="quick-wrap" style="padding-bottom:80px">${quickHTML}</div>`;
+}
+
+function showAtamalar(){
+  showScreen('s-home');
+}
+
+// Init
+renderSohaGrid(SOHALAR);
+</script>
+</body>
+</html>
